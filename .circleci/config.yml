@@ -56,7 +56,7 @@ executors:
       # Use a base image rather than a node image because the node image requires us to already know
       # the Node version when defining the executor, but our marix build takes the executor and
       # node version as an argument, so we can't parameterize this at executor definition time.
-      - image: cimg/base:2022.01 # Version chosen arbitrarily as newest at time of writing
+      - image: cimg/base:2026.11 # Version chosen arbitrarily as newest at time of writing
   macos: &macos-executor
     macos:
       xcode: 27.1 # Version chosen arbitrarily as newest at time of writing
@@ -65,7 +65,7 @@ executors:
   # so we instead expand it manually. The anchor allows us to reference it in conditionals below.
   windows: &windows-executor
     machine:
-      image: windows-server-2019-vs2019:stable # Version chosen arbitrarily as newest at time of writing
+      image: windows-server-2025-gui:stable # Version chosen arbitrarily as newest at time of writing
       resource_class: windows.medium # Need to specify this explicitly or it defaults to a non-windows size
       shell: powershell.exe
 
