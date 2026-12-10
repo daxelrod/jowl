@@ -90,6 +90,9 @@ jobs:
             - run: choco install nvs
             - run: nvs add node/<< parameters.node-version >>
             - run: nvs use node/<< parameters.node-version >>
+            - run:
+                name: Check node version
+                command: $v = node --version; echo "node $v"; if ($v -notmatch '^v<< parameters.node-version >>(\.|$)') { exit 1 }
             - run: npm install --global yarn
       # NodeJS only provides Apple Silicon builds of versions 16 and up on macOS.
       # Until we drop support for earlier versions, use the workaround documented in
@@ -105,6 +108,9 @@ jobs:
             - run: nvm alias default << parameters.node-version >>
             - run: nvm use default
             - node/install-yarn
+            - run:
+                name: Check node version
+                command: v=$(node --version); echo "node $v"; [[ $v =~ ^v<< parameters.node-version >>(\.|$) ]]
 
       # All other executors can use the orb to install Node
       - unless:
@@ -116,6 +122,9 @@ jobs:
             - node/install:
                 node-version: << parameters.node-version >>
                 install-yarn: true
+            - run:
+                name: Check node version
+                command: v=$(node --version); echo "node $v"; [[ $v =~ ^v<< parameters.node-version >>(\.|$) ]]
       - restore_cache:
           keys:
             # parameters.os is an Executor object, not a string. Nevertheless, its string representation does seem to be stable
