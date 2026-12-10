@@ -89,7 +89,8 @@ jobs:
           steps:
             - run: choco install nvs
             - run: nvs add node/<< parameters.node-version >>
-            - run: nvs use node/<< parameters.node-version >>
+            - run: nvm off # NVM node is in the system's PATH and would come before NVS's node
+            - run: nvs link node/<< parameters.node-version >>
             - run:
                 name: Check node version
                 command: $v = node --version; echo "node $v"; if ($v -notmatch '^v<< parameters.node-version >>(\.|$)') { exit 1 }
