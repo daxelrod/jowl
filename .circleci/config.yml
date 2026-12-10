@@ -56,16 +56,16 @@ executors:
       # Use a base image rather than a node image because the node image requires us to already know
       # the Node version when defining the executor, but our marix build takes the executor and
       # node version as an argument, so we can't parameterize this at executor definition time.
-      - image: cimg/base:2022.01 # Version chosen arbitrarily as newest at time of writing
+      - image: cimg/base:2026.11 # Version chosen arbitrarily as newest at time of writing
   macos: &macos-executor
     macos:
-      xcode: 14.3.1 # Version chosen arbitrarily as newest at time of writing
+      xcode: 27.1 # Version chosen arbitrarily as newest at time of writing
   # Circle's docs recommend using the executor definition from the windows orb. However, it does
   # not appear to be possible to use that in an executors section that is compatible with matrix builds,
   # so we instead expand it manually. The anchor allows us to reference it in conditionals below.
   windows: &windows-executor
     machine:
-      image: windows-server-2019-vs2019:stable # Version chosen arbitrarily as newest at time of writing
+      image: windows-server-2025-gui:stable # Version chosen arbitrarily as newest at time of writing
       resource_class: windows.medium # Need to specify this explicitly or it defaults to a non-windows size
       shell: powershell.exe
 
@@ -89,7 +89,11 @@ jobs:
           steps:
             - run: choco install nvs
             - run: nvs add node/<< parameters.node-version >>
-            - run: nvs use node/<< parameters.node-version >>
+            - run: nvm off # NVM node is in the system's PATH and would come before NVS's node
+            - run: nvs link node/<< parameters.node-version >>
+            - run:
+                name: Check node version
+                command: $v = node --version; echo "node $v"; if ($v -notmatch '^v<< parameters.node-version >>(\.|$)') { exit 1 }
             - run: npm install --global yarn
       # NodeJS only provides Apple Silicon builds of versions 16 and up on macOS.
       # Until we drop support for earlier versions, use the workaround documented in
@@ -105,6 +109,9 @@ jobs:
             - run: nvm alias default << parameters.node-version >>
             - run: nvm use default
             - node/install-yarn
+            - run:
+                name: Check node version
+                command: v=$(node --version); echo "node $v"; [[ $v =~ ^v<< parameters.node-version >>(\.|$) ]]
 
       # All other executors can use the orb to install Node
       - unless:
@@ -116,6 +123,9 @@ jobs:
             - node/install:
                 node-version: << parameters.node-version >>
                 install-yarn: true
+            - run:
+                name: Check node version
+                command: v=$(node --version); echo "node $v"; [[ $v =~ ^v<< parameters.node-version >>(\.|$) ]]
       - restore_cache:
           keys:
             # parameters.os is an Executor object, not a string. Nevertheless, its string representation does seem to be stable
