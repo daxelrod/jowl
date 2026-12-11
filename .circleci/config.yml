@@ -20,9 +20,11 @@ workflows:
                 - "12" # Best effort support
                 - "14" # Best effort support
                 - "16" # Best effort support
-                - "18" # Fully supported
-                - "20" # Fully supported
+                - "18" # Best effort support
+                - "20" # Best effort support
                 - "22" # Fully supported
+                - "24" # Fully supported
+                - "26" # Fully supported
           filters:
             # Runs on all branches by default
             # Runs on no tags by default, so must add version tags to allow deploy jobs to run
