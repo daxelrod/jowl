@@ -1,7 +1,7 @@
 version: 2.1
 
 orbs:
-  node: circleci/node@5.0.0
+  node: circleci/node@5.3.0
 
 workflows:
   build-deploy:
@@ -20,9 +20,12 @@ workflows:
                 - "12" # Best effort support
                 - "14" # Best effort support
                 - "16" # Best effort support
-                - "18" # Fully supported
-                - "20" # Fully supported
+                - "18" # Best effort support
+                - "20" # Best effort support
                 - "22" # Fully supported
+                - "24" # Fully supported
+                - "26" # Fully supported
+                - "lts" # Latest LTS if different from above
           filters:
             # Runs on all branches by default
             # Runs on no tags by default, so must add version tags to allow deploy jobs to run
@@ -88,12 +91,20 @@ jobs:
             equal: [ *windows-executor, << parameters.os >> ]
           steps:
             - run: choco install nvs
-            - run: nvs add node/<< parameters.node-version >>
-            - run: nvm off # NVM node is in the system's PATH and would come before NVS's node
-            - run: nvs link node/<< parameters.node-version >>
+            - run:
+                name: Set node version
+                command: |
+                  nvs add node/<< parameters.node-version >>
+                  nvm off # NVM node is in the system's PATH and would come before NVS's node
+                  nvs link node/<< parameters.node-version >>
             - run:
                 name: Check node version
-                command: $v = node --version; echo "node $v"; if ($v -notmatch '^v<< parameters.node-version >>(\.|$)') { exit 1 }
+                command: |
+                  $v = node --version
+                  echo "node $v"
+                  if ('<<parameters.node-version>>' -ne 'lts' -and $v -notmatch '^v<< parameters.node-version >>(\.|$)') {
+                    exit 1
+                  }
             - run: npm install --global yarn
       # NodeJS only provides Apple Silicon builds of versions 16 and up on macOS.
       # Until we drop support for earlier versions, use the workaround documented in
@@ -105,13 +116,21 @@ jobs:
             equal: [ *macos-executor, << parameters.os >> ]
           steps:
             - run: softwareupdate --install-rosetta --agree-to-license
-            - run: 'arch -x86_64 bash -c "source $HOME/.nvm/nvm.sh --no-use && nvm install << parameters.node-version >> --shared-zlib"'
-            - run: nvm alias default << parameters.node-version >>
-            - run: nvm use default
+            - run:
+                name: Set node version
+                command: |
+                  nvm_version='<< parameters.node-version >>'
+                  if [[ $nvm_version == lts ]]; then nvm_version='lts/*'; fi
+                  arch -x86_64 bash -c "source $HOME/.nvm/nvm.sh --no-use && nvm install $nvm_version --shared-zlib"
+                  nvm alias default $nvm_version
+                  nvm use default
             - node/install-yarn
             - run:
                 name: Check node version
-                command: v=$(node --version); echo "node $v"; [[ $v =~ ^v<< parameters.node-version >>(\.|$) ]]
+                command: |
+                  v=$(node --version)
+                  echo "node $v"
+                  [[ << parameters.node-version >> == lts || $v =~ ^v<< parameters.node-version >>(\.|$) ]]
 
       # All other executors can use the orb to install Node
       - unless:
@@ -125,7 +144,10 @@ jobs:
                 install-yarn: true
             - run:
                 name: Check node version
-                command: v=$(node --version); echo "node $v"; [[ $v =~ ^v<< parameters.node-version >>(\.|$) ]]
+                command: |
+                  v=$(node --version)
+                  echo "node $v"
+                  [[ << parameters.node-version >> == lts || $v =~ ^v<< parameters.node-version >>(\.|$) ]]
       - restore_cache:
           keys:
             # parameters.os is an Executor object, not a string. Nevertheless, its string representation does seem to be stable
