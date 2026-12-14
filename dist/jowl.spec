@@ -19,7 +19,7 @@ BuildArch:      noarch
 ExclusiveArch:  %{nodejs_arches} noarch
 Requires:       nodejs
 BuildRequires:  nodejs-devel
-BuildRequires:  yarnpkg
+BuildRequires:  /usr/bin/npm
 BuildRequires:  fdupes
 
 %description
@@ -78,7 +78,11 @@ pushd node_modules/.bin
 ln -s ../../node_modules_dev/.bin/* .
 popd
 # Run tests
-yarn run test
+# F46 retired yarnpkg, and package.json's "test" script calls out
+# to yarn. Instead, use npm to run what package.json's "test"
+# script would have, but with npm.
+# This will need to change when package.json's "test" script does.
+npm run test:unit && npm run test:integration
 
 
 %files
