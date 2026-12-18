@@ -11,17 +11,13 @@ files_to_sync:
     - dist/jowl-*-nm-dev.tgz
     - dist/jowl-*-nm-prod.tgz
     dest: .
-  - src:
-    - dist/jowl.spec
-    - dist/packit-post-upstream-clone.sh
-    dest: dist/
-    mkpath: true
 
 # name in upstream package repository or registry (e.g. in PyPI)
 upstream_package_name: jowl
 upstream_tag_template: 'v{version}'
 # downstream (Fedora) RPM package name
 downstream_package_name: jowl
+issue_repository: https://github.com/daxelrod/jowl
 
 srpm_build_deps:
   - nodejs-packaging-bundler
@@ -32,6 +28,7 @@ actions:
     - dist/packit-post-upstream-clone.sh
 
 jobs:
+# Upstream:
 - job: copr_build
   trigger: pull_request
   targets: [fedora-all]
@@ -43,4 +40,14 @@ jobs:
 - job: propose_downstream
   trigger: release
   dist_git_branches:
-    - fedora-all
+    rawhide:
+      fast_forward_merge_into: [fedora-branched]
+
+# dist-git:
+- job: koji_build
+  trigger: commit
+  dist_git_branches: [fedora-all]
+
+- job: bodhi_update
+  trigger: commit
+  dist_git_branches: [fedora-branched] # Exclude rawhide, which already updates automatically
