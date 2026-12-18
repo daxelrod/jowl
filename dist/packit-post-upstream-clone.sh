@@ -5,9 +5,6 @@ set -o pipefail
 
 # Intended to be run as packit's post-upstream-clone action in order to
 # create tarballs of dependencies and their licenses.
-# If running manually, only the lines up through the invocation of
-# nodejs-packaging-bundler are necessary to generate sources, after
-# which a normal rpm build will work.
 JOWL_VERSION="$(echo "console.log(require('./package.json').version);" | node)"
 npm pack
 nodejs-packaging-bundler jowl "$JOWL_VERSION" "jowl-${JOWL_VERSION}.tgz"

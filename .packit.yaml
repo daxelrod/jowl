@@ -11,11 +11,6 @@ files_to_sync:
     - dist/jowl-*-nm-dev.tgz
     - dist/jowl-*-nm-prod.tgz
     dest: .
-  - src:
-    - dist/jowl.spec
-    - dist/packit-post-upstream-clone.sh
-    dest: dist/
-    mkpath: true
 
 # name in upstream package repository or registry (e.g. in PyPI)
 upstream_package_name: jowl
