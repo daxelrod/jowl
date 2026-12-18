@@ -27,6 +27,7 @@ actions:
     - dist/packit-post-upstream-clone.sh
 
 jobs:
+# Upstream:
 - job: copr_build
   trigger: pull_request
   targets: [fedora-all]
@@ -38,4 +39,14 @@ jobs:
 - job: propose_downstream
   trigger: release
   dist_git_branches:
-    - fedora-all
+    rawhide:
+      fast_forward_merge_into: [fedora-branched]
+
+# dist-git:
+- job: koji_build
+  trigger: commit
+  dist_git_branches: [fedora-all]
+
+- job: bodhi_update
+  trigger: commit
+  dist_git_branches: [fedora-branched] # Exclude rawhide, which already updates automatically
